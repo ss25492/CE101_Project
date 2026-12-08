@@ -1,4 +1,4 @@
-import csv
+import math
 import random
 import sys
 """Data-Splitinator
@@ -23,17 +23,48 @@ def main():
     else:
         print("Too many argument, only one or two args please.")
 
+    # Reads input file
     with open(Location,"r") as file:
+        # Holds the title for future use
         title = file.readline()
         lines = file.readlines()
-        large = (len(lines) // 5)* 4
         large_file = []
         small_file = []
-        random.shuffle(lines)
-        for i in range(large):
-            large_file.append(lines[i])
-        for i in range(len(lines)- large):
-            small_file.append(lines[large + i])
+        #random.shuffle(lines)
+        target_1 = []
+        target_0 = []
+        # Splits file into target catagories
+        for i in range(len(lines)):
+            if lines[i].strip()[-1] == "0":
+                target_0.append(lines[i])
+            else:
+                target_1.append(lines[i])
+        print("Target 0:", len(target_0))
+        print("Target 1:", len(target_1))
+        # Shuffle the target files
+        random.shuffle(target_1)
+        random.shuffle(target_0)
+
+        # get target's 80 mark.
+        # TODO Check if this spliting is correct.
+        target_1_80 = math.ceil((len(target_1)/5) * 4)
+        target_0_80 = math.ceil((len(target_0)/5) * 4)
+
+        # Put targets into large and small file.
+        for i in range(target_1_80):
+            large_file.append(target_1[i])
+        for i in range(target_0_80):
+            large_file.append(target_0[i])
+
+        for i in range(len(target_1) - target_1_80):
+            small_file.append(target_1[i])
+        for i in range(len(target_0) - target_0_80):
+            small_file.append(target_0[i])
+    # Shuffle the large and small files
+    random.shuffle(large_file)
+    random.shuffle(small_file)
+
+
     with open("./Input/heart80.csv","w") as file:
         file.write(title)
         for line in large_file:
